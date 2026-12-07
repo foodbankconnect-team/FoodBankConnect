@@ -7,7 +7,9 @@ from flask import Flask, request, redirect, url_for, flash, render_template, Res
 app = Flask(__name__)
 app.secret_key = "foodbank-dev-secret"  # needed for flash messages
 
-DATABASE = "inventory.db"
+import os
+
+DATABASE = os.environ.get("DATABASE_PATH", "inventory.db")
 
 
 def get_db():
@@ -436,6 +438,7 @@ def delete_item(item_id):
     return redirect(url_for("inventory"))
 
 
+init_db()
+
 if __name__ == "__main__":
-    init_db()
     app.run(debug=True, host="127.0.0.1", port=5000)
