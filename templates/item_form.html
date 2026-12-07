@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} — FoodBank Connect{% endblock %}
+{% block content %}
+<h2>{{ title }}</h2>
+<div class="card shadow-sm" style="max-width: 640px;">
+    <div class="card-body">
+        <form method="post">
+            <div class="mb-3">
+                <label class="form-label">Item Name <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" name="name" required
+                       value="{{ item.name if item else '' }}" placeholder="e.g. Rice (5kg bag)">
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Category <span class="text-danger">*</span></label>
+                    <select class="form-select" name="category" required>
+                        <option value="" disabled {{ 'selected' if not item }}>Choose...</option>
+                        {% for cat in categories %}
+                            <option value="{{ cat }}"
+                                {{ 'selected' if item and item.category == cat }}>{{ cat }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Unit <span class="text-danger">*</span></label>
+                    <select class="form-select" name="unit" required>
+                        <option value="" disabled {{ 'selected' if not item }}>Choose...</option>
+                        {% for u in units %}
+                            <option value="{{ u }}"
+                                {{ 'selected' if item and item.unit == u }}>{{ u }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Quantity in Stock <span class="text-danger">*</span></label>
+                    <input type="number" class="form-control" name="quantity" min="0" step="0.01" required
+                           value="{{ item.quantity if item else '0' }}">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Minimum Stock Threshold <span class="text-danger">*</span></label>
+                    <input type="number" class="form-control" name="low_stock_threshold" min="0" step="0.01" required
+                           value="{{ item.low_stock_threshold if item else '0' }}">
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Expiry Date (optional)</label>
+                <input type="date" class="form-control" name="expiry_date"
+                       value="{{ item.expiry_date if item else '' }}">
+            </div>
+            <button type="submit" class="btn btn-success">Save</button>
+            <a href="{{ url_for('inventory') }}" class="btn btn-outline-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

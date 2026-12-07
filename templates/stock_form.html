@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} — FoodBank Connect{% endblock %}
+{% block content %}
+<h2>{{ title }}</h2>
+<div class="card shadow-sm" style="max-width: 640px;">
+    <div class="card-body">
+        <form method="post" action="{{ action_url }}">
+            <div class="mb-3">
+                <label class="form-label">Item <span class="text-danger">*</span></label>
+                <select class="form-select" name="item_id" required>
+                    <option value="" disabled selected>Choose an item...</option>
+                    {% for it in items %}
+                        <option value="{{ it.id }}">{{ it.name }} — current stock: {{ it.quantity }} {{ it.unit }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Quantity <span class="text-danger">*</span></label>
+                    <input type="number" class="form-control" name="quantity" min="0.01" step="0.01" required
+                           placeholder="e.g. 10">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Transaction Date</label>
+                    <input type="date" class="form-control" name="tx_date">
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Note (optional)</label>
+                <input type="text" class="form-control" name="note" maxlength="200"
+                       placeholder="Supplier name / reason...">
+            </div>
+            <button type="submit" class="btn btn-success">Save Transaction</button>
+            <a href="{{ url_for('inventory') }}" class="btn btn-outline-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

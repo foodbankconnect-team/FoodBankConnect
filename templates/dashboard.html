@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — FoodBank Connect{% endblock %}
+{% block content %}
+<h2>Dashboard</h2>
+<p class="text-muted">Overview as of {{ today }}</p>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg">
+        <div class="card text-center shadow-sm h-100 border-primary">
+            <div class="card-body">
+                <div class="fs-2">{{ stats.total_items }}</div>
+                <div class="text-muted">Total Items</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg">
+        <div class="card text-center shadow-sm h-100 border-secondary">
+            <div class="card-body">
+                <div class="fs-2">{{ stats.total_quantity }}</div>
+                <div class="text-muted">Total Stock Quantity</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg">
+        <div class="card text-center shadow-sm h-100 {{ 'border-danger' if stats.low_stock_count else 'border-success' }}">
+            <div class="card-body">
+                <div class="fs-2 {{ 'text-danger' if stats.low_stock_count }}">{{ stats.low_stock_count }}</div>
+                <div class="text-muted">Low-Stock Items</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg">
+        <div class="card text-center shadow-sm h-100 {{ 'border-danger' if stats.expired_count else 'border-success' }}">
+            <div class="card-body">
+                <div class="fs-2 {{ 'text-danger' if stats.expired_count }}">{{ stats.expired_count }}</div>
+                <div class="text-muted">Expired Items</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-lg">
+        <div class="card text-center shadow-sm h-100 {{ 'border-warning' if stats.expiring_soon_count else 'border-success' }}">
+            <div class="card-body">
+                <div class="fs-2 {{ 'text-warning-emphasis' if stats.expiring_soon_count }}">{{ stats.expiring_soon_count }}</div>
+                <div class="text-muted">Expiring in 30 Days</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header {{ 'bg-danger text-white' if low_stock else 'bg-success text-white' }}">
+                ⚠️ Low-Stock Alerts (quantity ≤ minimum threshold)
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 align-middle">
+                    <thead><tr><th>Item</th><th class="text-end">Current Qty</th><th class="text-end">Min. Threshold</th></tr></thead>
+                    <tbody>
+                        {% for i in low_stock %}
+                        <tr class="table-danger">
+                            <td class="fw-semibold">{{ i.name }}</td>
+                            <td class="text-end fw-bold">{{ i.quantity }}</td>
+                            <td class="text-end">{{ i.low_stock_threshold }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="3" class="text-center text-success py-3">✅ All stock levels are healthy.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-danger text-white">🚫 Expired Items</div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 align-middle">
+                    <thead><tr><th>Item</th><th>Expiry Date</th></tr></thead>
+                    <tbody>
+                        {% for i in expired %}
+                        <tr class="table-danger">
+                            <td class="fw-semibold">{{ i.name }}</td>
+                            <td><span class="badge text-bg-danger">{{ i.expiry_date }}</span></td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="2" class="text-center text-success py-3">✅ No expired items.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-warning text-dark">⏳ Expiring Within 30 Days</div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 align-middle">
+                    <thead><tr><th>Item</th><th>Expiry Date</th></tr></thead>
+                    <tbody>
+                        {% for i in expiring_soon %}
+                        <tr class="table-warning">
+                            <td class="fw-semibold">{{ i.name }}</td>
+                            <td><span class="badge text-bg-warning text-dark">{{ i.expiry_date }}</span></td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="2" class="text-center text-success py-3">✅ Nothing expiring soon.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<p class="text-muted mt-3 small">Low-stock = quantity at or below the item's minimum threshold. "Expiring soon" = expiry date within the next {{ 30 }} days. Items without an expiry date are ignored for expiry alerts.</p>
+{% endblock %}
